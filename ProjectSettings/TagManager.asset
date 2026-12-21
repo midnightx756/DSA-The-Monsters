@@ -17,6 +17,7 @@ TagManager:
   - BossParts
   - GroundChild
   - Shield
+  - Roof
   layers:
   - Default
   - TransparentFX

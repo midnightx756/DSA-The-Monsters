@@ -5,120 +5,84 @@ using UnityEngine.XR.WindowsMR.Input;
 
 public class ChainArm : MonoBehaviour
 {
-    [UnitHeaderInspectable("Refs")]
-    public LineRenderer line;
-    public Transform shootPoint;
-    public GameObject HandPrefab;
+    [SerializeField] GameObject hand;
+    [SerializeField] float handgrabSpeed;
 
-    [Header("Settings")]
-    public int segments = 6;   
-    public float shootSpeed = 30f;
-    public float yankSpeed = 50f;
-    public float holdTime = 1f;
+    [SerializeField] float angularVelocity;
+    [SerializeField] float yankdmg;
+    [SerializeField] int yankTimes;
+    [SerializeField] float yankWait;
 
-    private GameObject hand;
-    private HandGrab handGrab;
-    private bool isGrappling = false;
+    GameObject player;
+    HandGrab handGrab;
+    PolygonCollider2D yankCollider;
+    int[] dirr = {-1,1};
+    Vector3 util1;
+    Transform shootPoint;
 
-    private Rigidbody2D grabbedRb;
+    ContactFilter2D filterc;
+     void Awake()
+     {
+          shootPoint = transform.GetChild(0);
+          yankCollider = GetComponent<PolygonCollider2D>();
+          util1 = new();
+          filterc = new ContactFilter2D();
+          filterc.SetLayerMask(LayerMask.GetMask("Ground"));
+     }
 
-    private SiddhuPaaji bossAI; 
-     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+     public void Yank()
     {
-        line.positionCount = segments;
-        bossAI = GetComponentInParent<SiddhuPaaji>();
+        player = GameObject.FindWithTag("Player");
+        StartCoroutine(YankHim(player));
     }
 
-    // Update is called once per frame
-    void Update()
+    IEnumerator YankHim(GameObject player)
     {
-        UpdateChainVisual();
-    }
 
-    public void FireChain()
-    {
-        if(hand != null) return;
+        yield return new WaitForSecondsRealtime(5f);
+          Vector3 rotFactor = new()
+          {
+               z = Mathf.Atan2(Mathf.Abs(player.transform.position.x - transform.position.x), transform.position.y - player.transform.position.y)
+          };
+          rotFactor.z *= Mathf.Rad2Deg * -Mathf.Sign(transform.localScale.x);
+          transform.eulerAngles =rotFactor;
+        float dist = Vector3.Distance(player.transform.position, transform.position);
 
-        Vector2 dir = (FindFirstObjectByType<PlayerMovement>().transform.position - shootPoint.position).normalized;
+        yield return new WaitForSecondsRealtime(2f);
+        GameObject handinst = Instantiate(hand, shootPoint);
+        handGrab = handinst.GetComponent<HandGrab>();
+        handGrab.Init("Player");
+        Rigidbody2D xx = handinst.GetComponent<Rigidbody2D>();
+        xx.linearVelocityX = handgrabSpeed * Mathf.Sin(rotFactor.z * Mathf.Deg2Rad);
+        Debug.Log("" + transform.eulerAngles.z + " "+Mathf.Sin(transform.eulerAngles.z * Mathf.Deg2Rad) + " And velocity " + xx.linearVelocityX);
+        xx.linearVelocityY = -handgrabSpeed * Mathf.Cos(transform.eulerAngles.z* Mathf.Deg2Rad);
 
-        hand = Instantiate(HandPrefab, shootPoint.position, Quaternion.identity);
-        handGrab = hand.GetComponent<HandGrab>();
-        handGrab.Init(this);
+        yield return new WaitForSecondsRealtime(dist/handgrabSpeed);
 
-        Rigidbody2D handRb = hand.GetComponent<Rigidbody2D>();
-        handRb.linearVelocity = dir * shootSpeed;
-    }
-
-    void UpdateChainVisual()
-    {
-        Vector3 endPos = hand ? hand.transform.position : shootPoint.position;
-
-        for(int i = 0; i< segments; i++)
+        if (!handGrab.IsPlayerGrabbed())
         {
-            float t = i/(float)(segments - 1);
-            Vector3 pos = Vector3.Lerp(shootPoint.position, endPos, t);
-            pos.y -= Mathf.Sin(t * Mathf.PI) * 0.4f;
-            line.SetPosition(i, pos);
-        }
-    }
-
-    public void OnGrab(Transform player)
-    {
-        if(isGrappling) return;
-
-        isGrappling = true;
-
-        grabbedRb = player.GetComponent<Rigidbody2D>();
-        
-        StartCoroutine(YankPlayer(player));
-    }
-
-    IEnumerator YankPlayer(Transform player)
-    {
-        while(Vector2.Distance(player.position, hand.transform.position) > 0.5f)
-        {
-            Vector2 dir = (hand.transform.position - player.transform.position).normalized;
-            grabbedRb.linearVelocity = dir * yankSpeed;
+            Debug.Log("Player Wasn't touched");
+            handGrab.Release();
+            Destroy(handinst);
             yield return null;
         }
 
-        grabbedRb.linearVelocity = Vector2.zero;
-        grabbedRb.bodyType = RigidbodyType2D.Kinematic;
-        player.position = hand.transform.position;
-
-        Vector3 ceiling = new Vector3(player.position.x, 8f, 0);
-        Vector3 floor = new Vector3(player.position.x, -4f, 0);
-
-        for(int i = 0; i< 3; i++)
+        int dir = dirr[Random.Range(0, 2)];
+        for(int i = 1; i<= yankTimes; i++)
         {
-            while(Vector2.Distance(player.position, ceiling) > 0.1f)
+            while (yankCollider.OverlapCollider(filterc))
             {
-                player.position = Vector3.MoveTowards(player.position, ceiling, yankSpeed * Time.deltaTime);
-                hand.transform.position = player.transform.position;
-                yield return null;
+                util1.z += angularVelocity*dir;
+                transform.eulerAngles = util1;
+                yield return new WaitForEndOfFrame ();
             }
-            while(Vector2.Distance(player.position, floor) > 0.1f)
-            {
-                player.position = Vector3.MoveTowards(player.position, floor, yankSpeed * Time.deltaTime);
-                hand.transform.position = player.transform.position;
-                yield return null;
-            }
+            player.GetComponent<HealthScript>().DealDamage(yankdmg);
+            yield return new WaitForSecondsRealtime(yankWait);
+            dir*=-1;
         }
 
-
-        Release();
-    }
-
-    public void Release()
-    {
-        if (grabbedRb)
-        {
-            grabbedRb.bodyType = RigidbodyType2D.Dynamic;
-            grabbedRb.GetComponent<PlayerMovement>().enabled = true;
-        }
-
-        if(hand) Destroy(hand);
-        isGrappling = false;
+        yield return new WaitForEndOfFrame();
+        handGrab.Release();
+        Destroy(hand);
     }
 }

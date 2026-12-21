@@ -41,7 +41,7 @@ public class ScoreKeeper : MonoBehaviour
         return score;
     } 
 
-    public void reset()
+    public void Reset()
     {
         score = 0;
         phaseDas = false;

@@ -368,7 +368,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 180706947}
+      - m_Target: {fileID: 8990194676201632216, guid: cb6996b8af4e7b8e7bd73722a51c419e, type: 3}
         m_TargetAssemblyTypeName: MenuControl, Assembly-CSharp
         m_MethodName: ToMenu
         m_Mode: 1
@@ -637,7 +637,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 180706947}
+      - m_Target: {fileID: 8990194676201632216, guid: cb6996b8af4e7b8e7bd73722a51c419e, type: 3}
         m_TargetAssemblyTypeName: MenuControl, Assembly-CSharp
         m_MethodName: restartGame
         m_Mode: 1
@@ -1082,9 +1082,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Retry
-
-'
+  m_text: Play Again
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a89fa14b10d46a99122fd4f73fca9a2, type: 2}
   m_sharedMaterial: {fileID: 2140474, guid: 8a89fa14b10d46a99122fd4f73fca9a2, type: 2}

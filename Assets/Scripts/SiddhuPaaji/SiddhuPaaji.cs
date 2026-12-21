@@ -66,7 +66,8 @@ public class SiddhuPaaji : MonoBehaviour
         pos = new Vector2(0,0);
         util2 = new Vector2(0,0);
         yr = transform.position.y;
-        StartCoroutine(Attaxk());
+        StartCoroutine(yank());
+        //StartCoroutine(Attaxk());
     }
 
     // Update is called once per frame
@@ -252,15 +253,18 @@ public class SiddhuPaaji : MonoBehaviour
         Debug.Log("Missiler ends here" + " isAttacking: " + isAttacking);
     }
     
+    
     IEnumerator yank()
     {
         isAttacking = true;
         if(isDead) yield return null;
         yield return new WaitForSecondsRealtime(4f);
-        arm2.GetComponent<ChainArm>().FireChain();
+        arm2.GetComponent<ChainArm>().Yank();
         yield return new WaitForSecondsRealtime(4f);
         isAttacking = false;
     }
+    
+    
     void StopWalk()
     {
             if(w != null){
@@ -309,7 +313,7 @@ public class SiddhuPaaji : MonoBehaviour
                     Debug.Log("Starting the ground Smash");
                     yield return StartCoroutine(GroundSmash());
                 }
-                else if(player.GetComponent<HealthScript>().gethealth() < 20)
+                else if(player.GetComponent<HealthScript>().gethealth() < 20 || hs.gethealth() < 5000)
                 {
                     Debug.Log("Firing Bullets");
                     yield return StartCoroutine(Fire());
@@ -328,22 +332,4 @@ public class SiddhuPaaji : MonoBehaviour
             }
         }
     }
-
-    IEnumerator lol()
-    {
-        yield return new WaitForSecondsRealtime(5f);
-        if(!isAttacking)
-          StartCoroutine(MissilerRoutine());
-        yield return new WaitForSecondsRealtime(15f);
-        if(!isAttacking)
-         StartCoroutine(Fire());
-        yield return new WaitForSecondsRealtime(10f);
-        if(!isAttacking)
-         StartCoroutine(GroundSmash());
-        yield return new WaitForSecondsRealtime(10f);
-    }
-}
-
-internal class SerilaizeFiledAttribute : Attribute
-{
 }

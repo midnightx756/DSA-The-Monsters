@@ -45,4 +45,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScoreKeeper
   l1Score: 2000
-  l2Score: 2005000
+  l2Score: 3008000
+  l3Score: 0
+  victoryScore: 0

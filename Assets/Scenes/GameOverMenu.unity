@@ -397,7 +397,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1762977761}
+      - m_Target: {fileID: 8990194676201632216, guid: cb6996b8af4e7b8e7bd73722a51c419e, type: 3}
         m_TargetAssemblyTypeName: MenuControl, Assembly-CSharp
         m_MethodName: restartGame
         m_Mode: 1
@@ -1262,7 +1262,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1762977761}
+      - m_Target: {fileID: 8990194676201632216, guid: cb6996b8af4e7b8e7bd73722a51c419e, type: 3}
         m_TargetAssemblyTypeName: MenuControl, Assembly-CSharp
         m_MethodName: ToMenu
         m_Mode: 1
