@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Trash : MonoBehaviour
@@ -12,6 +13,8 @@ public class Trash : MonoBehaviour
     bool firedamage = false, fell = false;
 
     GameObject obj;
+
+    List<Collider2D> cols;
     Vector2 po;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -20,13 +23,13 @@ public class Trash : MonoBehaviour
         po = new Vector2(0,0);
         box = GetComponent<BoxCollider2D>();
         obj = GameObject.FindWithTag("Ground");
+        cols = new();
         //Destroy(gameObject, 300);
     }
 
 
      void OnCollisionEnter2D(Collision2D collision)
      {
-      
         if(firedamage) return;
           if(collision.gameObject.tag == "Player")
         {
@@ -51,10 +54,15 @@ public class Trash : MonoBehaviour
             StopAllCoroutines();
             StartCoroutine(Die());
         }
-         if (box.IsTouchingLayers(6))
+        rb2D.GetContacts(cols);
+        foreach(var collidr in cols)
         {
-            Debug.Log("Trash is on conveyor");
-            rb2D.linearVelocityX = -10;
+            if(collidr.gameObject.name  == "Conveyor")
+            {
+                rb2D.linearVelocityX = -10;
+                Debug.Log("Trah is on conveyor");
+                return;
+            }
         }
     }
 

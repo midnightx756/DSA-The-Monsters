@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.XR.WindowsMR.Input;
@@ -13,26 +14,30 @@ public class ChainArm : MonoBehaviour
     [SerializeField] int yankTimes;
     [SerializeField] float yankWait;
 
+    [SerializeField] AudioClip SmashHit;
+    [SerializeField] [Range(0f, 1f)] float smashvol;
+
     GameObject player;
     HandGrab handGrab;
-    PolygonCollider2D yankCollider;
-    int[] dirr = {-1,1};
+    CapsuleCollider2D yankCollider;
     Vector3 util1;
     Transform shootPoint;
 
+    List<Collider2D> col;
     ContactFilter2D filterc;
      void Awake()
      {
+          player = GameObject.FindWithTag("Player");
           shootPoint = transform.GetChild(0);
-          yankCollider = GetComponent<PolygonCollider2D>();
+          yankCollider = player.GetComponent<CapsuleCollider2D>();
           util1 = new();
           filterc = new ContactFilter2D();
+          col = new();
           filterc.SetLayerMask(LayerMask.GetMask("Ground"));
      }
 
      public void Yank()
     {
-        player = GameObject.FindWithTag("Player");
         StartCoroutine(YankHim(player));
     }
 
@@ -64,25 +69,49 @@ public class ChainArm : MonoBehaviour
             Debug.Log("Player Wasn't touched");
             handGrab.Release();
             Destroy(handinst);
-            yield return null;
+            transform.rotation = Quaternion.identity;
+            yield break;
+
         }
 
-        int dir = dirr[Random.Range(0, 2)];
+        xx.linearVelocity = Vector2.zero;
         for(int i = 1; i<= yankTimes; i++)
         {
-            while (yankCollider.OverlapCollider(filterc))
-            {
-                util1.z += angularVelocity*dir;
-                transform.eulerAngles = util1;
-                yield return new WaitForEndOfFrame ();
-            }
+           yankCollider.GetContacts(col);
+           if(HasItemInList("Ground"))
+                yield return StartCoroutine(RotateArm("Roof", -1));
+            else 
+                yield return StartCoroutine(RotateArm("Ground", 1));
             player.GetComponent<HealthScript>().DealDamage(yankdmg);
             yield return new WaitForSecondsRealtime(yankWait);
-            dir*=-1;
+            AudioSource.PlayClipAtPoint(SmashHit, Camera.main.transform.position, smashvol);
         }
 
+        transform.rotation = Quaternion.identity;
         yield return new WaitForEndOfFrame();
         handGrab.Release();
-        Destroy(hand);
+        Destroy(handinst);
+    }
+
+    IEnumerator RotateArm(string colliderObjectName, int dir)
+    {
+        while (!HasItemInList(colliderObjectName))
+        {
+            col.Clear();
+            util1.z += dir;
+            transform.eulerAngles = util1;
+            yield return new WaitForSecondsRealtime(1f/angularVelocity);
+            yankCollider.GetContacts(col);
+        }
+    }
+
+    bool HasItemInList(string objectName)
+    {
+        foreach(var collider in col)
+        {
+            if(collider.gameObject.name == objectName)
+                return true;
+        }
+        return false;
     }
 }

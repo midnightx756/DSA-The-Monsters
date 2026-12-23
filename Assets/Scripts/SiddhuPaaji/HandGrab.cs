@@ -46,7 +46,7 @@ public class HandGrab : MonoBehaviour
             pm.control = false;
             playerGrabbed = true;
             rb2D = collision.GetComponent<Rigidbody2D>();
-            rb2D.bodyType = RigidbodyType2D.Kinematic;
+            rb2D.gravityScale = 0f;
           }
      }
 
@@ -69,7 +69,7 @@ public class HandGrab : MonoBehaviour
         if(pm != null)
         {
             pm.control = true;
-            rb2D.bodyType = RigidbodyType2D.Dynamic;
+            rb2D.gravityScale = 4f;
         }
     }
 }

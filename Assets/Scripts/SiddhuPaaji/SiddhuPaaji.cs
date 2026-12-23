@@ -49,6 +49,8 @@ public class SiddhuPaaji : MonoBehaviour
     Coroutine w;
 
     float crab, yr, roda;
+
+    bool stationary = false;
     Vector2 util, util2;
     Rigidbody2D rb2D;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -66,8 +68,7 @@ public class SiddhuPaaji : MonoBehaviour
         pos = new Vector2(0,0);
         util2 = new Vector2(0,0);
         yr = transform.position.y;
-        StartCoroutine(yank());
-        //StartCoroutine(Attaxk());
+        StartCoroutine(Attaxk());
     }
 
     // Update is called once per frame
@@ -78,7 +79,16 @@ public class SiddhuPaaji : MonoBehaviour
              hs.health = 0;
              return;
         }
+          if(hs.gethealth() <= 0)
+        {
+            hs.health = 0;
+            StopAllCoroutines();
+            StartCoroutine(Death());
+            return;
+        }
         if (isAttacking){
+
+            if(stationary) return;
             roda = transform.position.x - player.transform.position.x;
             if(Mathf.Abs(roda) > inattackpadding)
             {
@@ -86,13 +96,8 @@ public class SiddhuPaaji : MonoBehaviour
                 util2.y = (transform.position.y > yr) ? transform.position.y : yr;
                 transform.position = util2;
             }
+
             return;
-        }
-        if(hs.gethealth() <= 0)
-        {
-            hs.health = 0;
-            StopAllCoroutines();
-            StartCoroutine(Death());
         }
         if(player.GetComponent<Rigidbody2D>().linearVelocityX != 0)
         {
@@ -257,10 +262,13 @@ public class SiddhuPaaji : MonoBehaviour
     IEnumerator yank()
     {
         isAttacking = true;
+        stationary = true;
+        StopWalk();
         if(isDead) yield return null;
         yield return new WaitForSecondsRealtime(4f);
         arm2.GetComponent<ChainArm>().Yank();
         yield return new WaitForSecondsRealtime(4f);
+        stationary = false;
         isAttacking = false;
     }
     
@@ -313,10 +321,15 @@ public class SiddhuPaaji : MonoBehaviour
                     Debug.Log("Starting the ground Smash");
                     yield return StartCoroutine(GroundSmash());
                 }
-                else if(player.GetComponent<HealthScript>().gethealth() < 20 || hs.gethealth() < 5000)
+                else if(hs.gethealth() < 5000)
                 {
                     Debug.Log("Firing Bullets");
                     yield return StartCoroutine(Fire());
+                }
+                else if (player.GetComponent<PlayerMovement>().IsPlayerWide())
+                {
+                    Debug.Log("Now time for a Yank");
+                    yield return StartCoroutine(yank());
                 }
                 else if(player.GetComponent<Rigidbody2D>().linearVelocityX == 0)
                 {
